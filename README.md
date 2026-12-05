@@ -20,9 +20,8 @@ The clocks are short and most of them are counted in **business days**, which sk
 and federal holidays. Miss the window to send the negotiation notice, or start IDR one day
 too early or too late, and the dispute is ineligible. Filing a claim that was never eligible
 (a Medicare Advantage plan, a state-law plan, a patient who signed a consent waiver) wastes
-fees. In practice much of the money is lost to missed windows and ineligible filings, not to
-losing on the merits. This tool is built around those two failure points: the calendar and
-the eligibility screen.
+fees. Those are the two failure points a case-prep tool can actually help with, so this
+project is built around them: the calendar and the eligibility screen.
 
 ## The dispute timeline
 
