@@ -1,0 +1,341 @@
+====================================================================================================
+IDR CASE WORKFLOW DEMO | as of Fri Dec 4, 2026 | rules profile federal-default (researched
+    2026-12-04)
+SYNTHETIC DEMO DATA, NOT LEGAL ADVICE. Federal IDR process only. Fictional group, payers and states.
+====================================================================================================
+
+1. CALENDAR CHECKS (business day = not Sat, Sun or a federal holiday)
+  Negotiation ends Fri Feb 5, 2027 -> initiate IDR Mon Feb 8, 2027 to Thu Feb 11, 2027
+  Single determination Thu Feb 4, 2027 -> cooling-off ends Tue May 4, 2027
+      -> resubmission window Wed May 5, 2027 to Wed Jun 16, 2027 (Memorial Day skipped)
+  Batched determination Fri Feb 12, 2027 -> cooling-off ends Fri Mar 26, 2027
+      -> resubmission window Mon Mar 29, 2027 to Thu Apr 1, 2027 (Washington's Birthday skipped)
+
+2. DATASET: 200 synthetic claims for Halverson Ridge Acute Care Partners
+  NPI 9999000001, TIN 99-0000001 (fake identifiers)
+  Payers:
+    BWH  Brightwater Health Plan                       fully_insured  (48 claims)
+    CVM  Corvane Mutual                                fully_insured  (31 claims)
+    LKS  Larkspur Health Issuer                        fully_insured  (30 claims)
+    NGT  Northgate Benefits Trust (self-funded)        self_funded, TPA Fernhollow Plan
+        Administrators  (38 claims)
+    QMT  Quillmont Works Employee Plan (self-funded)   self_funded, TPA Fernhollow Plan
+        Administrators  (43 claims)
+    OMA  Ostrander Medicare Advantage                  medicare_advantage  (5 claims)
+    PCM  Pelham Community Medicaid Plan                medicaid_managed_care  (5 claims)
+  States: XW Westmarch (fictional), XD Dunmore (fictional), XE Elkridge (fictional) [specified state
+      law]
+
+3. ELIGIBILITY SCREEN
+  ELIGIBLE 155   NOT ELIGIBLE 35   NEEDS REVIEW 10
+  Reasons found (a claim can have more than one):
+      5  NEEDS REVIEW  Cooling-off (same service code, same payer)
+      4  NEEDS REVIEW  Required data present
+      1  NEEDS REVIEW  Notice-and-consent (patient waived balance-billing protections)
+     10  NOT ELIGIBLE  Plan types outside federal IDR (simplified table)
+      7  NOT ELIGIBLE  Initiate IDR in the 4-business-day window after open negotiation
+      4  NOT ELIGIBLE  Open negotiation notice within 30 business days
+      4  NOT ELIGIBLE  Specified state law (state process instead of federal)
+      3  NOT ELIGIBLE  Covered services (emergency, OON at in-network facility, air ambulance)
+      3  NOT ELIGIBLE  Notice-and-consent (patient waived balance-billing protections)
+      2  NOT ELIGIBLE  Not already under negotiation or decided
+      2  NOT ELIGIBLE  Service date on or after the No Surprises Act start
+
+4. DEADLINES
+  Cases by stage:
+    NEW_DENIAL_OR_PAYMENT     12
+    NEGOTIATION_NOTICE_DUE    23
+    IN_NEGOTIATION            44
+    IDR_WINDOW_OPEN           13
+    ENTITY_SELECTION           6
+    OFFERS_DUE                 9
+    AWAITING_DECISION         15
+    DECIDED_PAYMENT_DUE       10
+    PAID_CLOSED               11
+    COOLING_OFF               11
+    SETTLED                   11
+    INELIGIBLE                35
+  Risk flags: OVERDUE 5  DUE_TODAY 9  AT_RISK 31  OK 155
+
+  Most urgent 15 cases:
+  Case      Stage                   Deadline          Days         Risk      Next action
+  IDR-0049  DECIDED_PAYMENT_DUE     Tue Nov 24, 2026  10 CD late   OVERDUE
+      Brightwater Health Plan owes $85.08; confirm payment by Tue Nov 24, 2026
+  IDR-0137  DECIDED_PAYMENT_DUE     Mon Nov 30, 2026  4 CD late    OVERDUE
+      Northgate Benefits Trust (self-funded) owes $306.06; confirm payment by Mon Nov 30, 2026
+  IDR-0130  AWAITING_DECISION       Tue Dec 1, 2026   3 BD late    OVERDUE
+      IDR entity decision due by Tue Dec 1, 2026
+  IDR-0021  OFFERS_DUE              Wed Dec 2, 2026   2 BD late    OVERDUE
+      Submit offer (dollars and % of QPA) by Wed Dec 2, 2026
+  IDR-0054  AWAITING_DECISION       Thu Dec 3, 2026   1 BD late    OVERDUE
+      IDR entity decision due by Thu Dec 3, 2026
+  IDR-0005  IDR_WINDOW_OPEN         Fri Dec 4, 2026   0 BD left    DUE_TODAY
+      Initiate IDR by Fri Dec 4, 2026
+  IDR-0027  DECIDED_PAYMENT_DUE     Fri Dec 4, 2026   0 CD left    DUE_TODAY
+      Brightwater Health Plan owes $95.53; confirm payment by Fri Dec 4, 2026
+  IDR-0041  NEGOTIATION_NOTICE_DUE  Fri Dec 4, 2026   0 BD left    DUE_TODAY
+      Send open negotiation notice by Fri Dec 4, 2026
+  IDR-0044  AWAITING_DECISION       Fri Dec 4, 2026   0 BD left    DUE_TODAY
+      IDR entity decision due by Fri Dec 4, 2026
+  IDR-0065  IDR_WINDOW_OPEN         Fri Dec 4, 2026   0 BD left    DUE_TODAY
+      Initiate IDR by Fri Dec 4, 2026
+  IDR-0082  OFFERS_DUE              Fri Dec 4, 2026   0 BD left    DUE_TODAY
+      Submit offer (dollars and % of QPA) by Fri Dec 4, 2026
+  IDR-0088  NEGOTIATION_NOTICE_DUE  Fri Dec 4, 2026   0 BD left    DUE_TODAY
+      Send open negotiation notice by Fri Dec 4, 2026
+  IDR-0095  IDR_WINDOW_OPEN         Fri Dec 4, 2026   0 BD left    DUE_TODAY
+      Initiate IDR by Fri Dec 4, 2026
+  IDR-0101  ENTITY_SELECTION        Fri Dec 4, 2026   0 BD left    DUE_TODAY
+      Watch for objection to the preferred IDR entity; selection on Fri Dec 4, 2026 (silence =
+          agreement)
+  IDR-0050  DECIDED_PAYMENT_DUE     Sat Dec 5, 2026   1 CD left    AT_RISK
+      Repay $149.40 to Corvane Mutual by Sat Dec 5, 2026
+
+5. SUGGESTED BATCHES (negotiation began on/after Nov 1, 2026; largest first)
+  BATCH-01  8 items  Brightwater Health Plan  initiate Wed Jan 6, 2027
+    Why valid: same service code 99285
+      A: same billing group (TIN 99-0000001).
+      B: same payer entity (issuer BWH).
+      C: same service code 99285.
+      D: furnished within Fri Oct 2, 2026 to Mon Nov 16, 2026; each negotiation ends within 4 BD of
+          initiation on Wed Jan 6, 2027.
+    Cases: IDR-0177, IDR-0189, IDR-0199, IDR-0158, IDR-0179, IDR-0070, IDR-0057, IDR-0192
+    Fees: batch $735.50 vs singles $4,280.00 -> saves $3,544.50
+  BATCH-02  6 items  Corvane Mutual  initiate Mon Dec 28, 2026
+    Why valid: anesthesia services in the same CPT code range 00700-00797
+      A: same billing group (TIN 99-0000001).
+      B: same payer entity (issuer CVM).
+      C: anesthesia services in the same CPT code range 00700-00797.
+      D: furnished within Sat Oct 3, 2026 to Tue Nov 17, 2026; each negotiation ends within 4 BD of
+          initiation on Mon Dec 28, 2026.
+    Cases: IDR-0032, IDR-0134, IDR-0030, IDR-0040, IDR-0052, IDR-0174
+    Fees: batch $735.50 vs singles $3,210.00 -> saves $2,474.50
+  BATCH-03  3 items  Northgate Benefits Trust (self-funded)  initiate Mon Dec 21, 2026
+    Why valid: same service code 99284
+      A: same billing group (TIN 99-0000001).
+      B: same payer entity (self-funded plan NGT-PLAN-01).
+      C: same service code 99284.
+      D: furnished within Sat Sep 19, 2026 to Mon Nov 2, 2026; each negotiation ends within 4 BD of
+          initiation on Mon Dec 21, 2026.
+    Cases: IDR-0168, IDR-0157, IDR-0058
+    Fees: batch $735.50 vs singles $1,605.00 -> saves $869.50
+  BATCH-04  3 items  Quillmont Works Employee Plan (self-funded)  initiate Mon Dec 21, 2026
+    Why valid: same service code 99284
+      A: same billing group (TIN 99-0000001).
+      B: same payer entity (self-funded plan QMT-PLAN-01).
+      C: same service code 99284.
+      D: furnished within Sun Sep 27, 2026 to Mon Nov 9, 2026; each negotiation ends within 4 BD of
+          initiation on Mon Dec 21, 2026.
+    Cases: IDR-0099, IDR-0133, IDR-0185
+    Fees: batch $735.50 vs singles $1,605.00 -> saves $869.50
+  BATCH-05  2 items  Quillmont Works Employee Plan (self-funded)  initiate Thu Dec 17, 2026
+    Why valid: anesthesia services in the same CPT code range 00800-00882
+      A: same billing group (TIN 99-0000001).
+      B: same payer entity (self-funded plan QMT-PLAN-01).
+      C: anesthesia services in the same CPT code range 00800-00882.
+      D: furnished within Tue Sep 29, 2026 to Tue Nov 10, 2026; each negotiation ends within 4 BD of
+          initiation on Thu Dec 17, 2026.
+    Cases: IDR-0117, IDR-0006
+    Fees: batch $735.50 vs singles $1,070.00 -> saves $334.50
+  BATCH-06  2 items  Quillmont Works Employee Plan (self-funded)  initiate Thu Dec 31, 2026
+    Why valid: anesthesia services in the same CPT code range 00800-00882
+      A: same billing group (TIN 99-0000001).
+      B: same payer entity (self-funded plan QMT-PLAN-01).
+      C: anesthesia services in the same CPT code range 00800-00882.
+      D: furnished within Mon Sep 28, 2026 to Mon Nov 9, 2026; each negotiation ends within 4 BD of
+          initiation on Thu Dec 31, 2026.
+    Cases: IDR-0089, IDR-0114
+    Fees: batch $735.50 vs singles $1,070.00 -> saves $334.50
+  BATCH-07  2 items  Larkspur Health Issuer  initiate Wed Jan 13, 2027
+    Why valid: one patient, one encounter (PT-00777, ENC-077700)
+      A: same billing group (TIN 99-0000001).
+      B: same payer entity (issuer LKS).
+      C: one patient, one encounter (PT-00777, ENC-077700).
+      D: furnished within Tue Oct 6, 2026 to Wed Nov 18, 2026; each negotiation ends within 4 BD of
+          initiation on Wed Jan 13, 2027.
+    Cases: IDR-0191, IDR-0062
+    Fees: batch $735.50 vs singles $1,070.00 -> saves $334.50
+  Estimated total fee savings vs filing singles: $8,761.50
+  Not modeled: cooling-off exceptions to the timing rule; older batching rule.
+
+CANNOT BATCH (31 open claims)
+  IDR-0002: negotiation began before Sun Nov 1, 2026; older batching rule not modeled, file as
+      single
+  IDR-0004: no other eligible claim shares payer entity, a similar condition and timing; file as
+      single
+  IDR-0005: negotiation began before Sun Nov 1, 2026; older batching rule not modeled, file as
+      single
+  IDR-0010: no other eligible claim shares payer entity, a similar condition and timing; file as
+      single
+  IDR-0011: eligibility is NEEDS REVIEW
+  IDR-0012: negotiation began before Sun Nov 1, 2026; older batching rule not modeled, file as
+      single
+  IDR-0028: no other eligible claim shares payer entity, a similar condition and timing; file as
+      single
+  IDR-0035: no other eligible claim shares payer entity, a similar condition and timing; file as
+      single
+  IDR-0037: negotiation began before Sun Nov 1, 2026; older batching rule not modeled, file as
+      single
+  IDR-0053: no other eligible claim shares payer entity, a similar condition and timing; file as
+      single
+  IDR-0065: negotiation began before Sun Nov 1, 2026; older batching rule not modeled, file as
+      single
+  IDR-0072: negotiation began before Sun Nov 1, 2026; older batching rule not modeled, file as
+      single
+  IDR-0079: negotiation began before Sun Nov 1, 2026; older batching rule not modeled, file as
+      single
+  IDR-0086: eligibility is NEEDS REVIEW
+  IDR-0092: negotiation began before Sun Nov 1, 2026; older batching rule not modeled, file as
+      single
+  IDR-0093: no other eligible claim shares payer entity, a similar condition and timing; file as
+      single
+  IDR-0095: negotiation began before Sun Nov 1, 2026; older batching rule not modeled, file as
+      single
+  IDR-0096: negotiation began before Sun Nov 1, 2026; older batching rule not modeled, file as
+      single
+  IDR-0108: bundled payment arrangement: one single determination
+  IDR-0110: no other eligible claim shares payer entity, a similar condition and timing; file as
+      single
+  IDR-0115: negotiation began before Sun Nov 1, 2026; older batching rule not modeled, file as
+      single
+  IDR-0123: negotiation began before Sun Nov 1, 2026; older batching rule not modeled, file as
+      single
+  IDR-0128: negotiation began before Sun Nov 1, 2026; older batching rule not modeled, file as
+      single
+  IDR-0132: no other eligible claim shares payer entity, a similar condition and timing; file as
+      single
+  IDR-0150: no other eligible claim shares payer entity, a similar condition and timing; file as
+      single
+  IDR-0152: negotiation began before Sun Nov 1, 2026; older batching rule not modeled, file as
+      single
+  IDR-0159: negotiation began before Sun Nov 1, 2026; older batching rule not modeled, file as
+      single
+  IDR-0161: negotiation began before Sun Nov 1, 2026; older batching rule not modeled, file as
+      single
+  IDR-0173: negotiation began before Sun Nov 1, 2026; older batching rule not modeled, file as
+      single
+  IDR-0195: negotiation began before Sun Nov 1, 2026; older batching rule not modeled, file as
+      single
+  IDR-0197: negotiation began before Sun Nov 1, 2026; older batching rule not modeled, file as
+      single
+
+6. OFFER BUILDER - IDR-0005 (service code 00812)
+  QPA (payer-reported, not recomputed)        $399.71
+  Initial payment                             $316.41
+  Patient cost sharing                         $33.10
+  Billed (internal reference only, NOT USABLE in rationale) $1,118.56
+  Target multiple of QPA (ILLUSTRATIVE, not a recommendation) 1.50x
+  OFFER: $599.57 = 150.0% of QPA
+  Gap to amount already paid (incl. cost sharing) $250.06
+  Assumed payer offer (1.00x QPA) $399.71; dollars at stake $199.86
+  Recovery if we win $250.06; if payer wins $50.20; expected at 50% (illustrative) $150.13
+  Fees (single, as of Dec 2026, changes by year): admin $15.00 + entity $520.00 = $535.00; expected
+      after refund-to-winner $275.00
+  Break-even: Not worth filing alone: expected recovery $150.13 is below total fees $535.00.
+      Consider batching or settling.
+
+RATIONALE DRAFT (template; permitted factors and QPA only)
+  Offer for service code 00812: $599.57, which is 150.0% of the QPA.
+  QPA: the qualifying payment amount reported by the payer is $399.71. The IDR entity must consider
+      the QPA. It is a required consideration, not a presumption, and the factors below explain why
+      the offer differs from it.
+  - Provider training, experience, quality and outcomes: Treating clinicians average 20 years of
+      practice; the group's internal quality review shows outcomes above its own benchmark
+      (synthetic).
+  - Patient acuity or complexity of the service: Patient presented with acute respiratory failure;
+      high-complexity decision making documented.
+
+NOT USABLE (kept out of the rationale)
+  - [public_payor_rates] The offer equals 342% of the Medicare fee schedule amount.
+      NOT USABLE: public-payor rates (Medicare, Medicaid, CHIP, TRICARE, VA) are a prohibited
+          factor.
+
+   Write the full packet: idr packet IDR-0005 --as-of 2026-12-04
+
+7. PORTFOLIO DASHBOARD - as of Fri Dec 4, 2026 (SYNTHETIC DEMO DATA)
+
+  Stage                    Cases
+  NEW_DENIAL_OR_PAYMENT       12
+  NEGOTIATION_NOTICE_DUE      23
+  IN_NEGOTIATION              44
+  IDR_WINDOW_OPEN             13
+  ENTITY_SELECTION             6
+  OFFERS_DUE                   9
+  AWAITING_DECISION           15
+  DECIDED_PAYMENT_DUE         10
+  PAID_CLOSED                 11
+  COOLING_OFF                 11
+  SETTLED                     11
+  INELIGIBLE                  35
+  Open disputes (money not yet decided or settled)     127
+
+  Risk: OVERDUE 5  DUE_TODAY 9  AT_RISK 31  OK 155
+
+  Overdue (5):
+    IDR-0049  DECIDED_PAYMENT_DUE    Tue Nov 24, 2026  Brightwater Health Plan owes $85.08; confirm
+        payment by Tue Nov 24, 2026
+    IDR-0137  DECIDED_PAYMENT_DUE    Mon Nov 30, 2026  Northgate Benefits Trust (self-funded) owes
+        $306.06; confirm payment by Mon Nov 30, 2026
+    IDR-0130  AWAITING_DECISION      Tue Dec 1, 2026   IDR entity decision due by Tue Dec 1, 2026
+    IDR-0021  OFFERS_DUE             Wed Dec 2, 2026   Submit offer (dollars and % of QPA) by Wed
+        Dec 2, 2026
+    IDR-0054  AWAITING_DECISION      Thu Dec 3, 2026   IDR entity decision due by Thu Dec 3, 2026
+  Due this week, Fri Dec 4, 2026 to Thu Dec 10, 2026 (41):
+    IDR-0005  IDR_WINDOW_OPEN        Fri Dec 4, 2026 (today)
+    IDR-0027  DECIDED_PAYMENT_DUE    Fri Dec 4, 2026 (today)
+    IDR-0041  NEGOTIATION_NOTICE_DUE Fri Dec 4, 2026 (today)
+    IDR-0044  AWAITING_DECISION      Fri Dec 4, 2026 (today)
+    IDR-0065  IDR_WINDOW_OPEN        Fri Dec 4, 2026 (today)
+    IDR-0082  OFFERS_DUE             Fri Dec 4, 2026 (today)
+    IDR-0088  NEGOTIATION_NOTICE_DUE Fri Dec 4, 2026 (today)
+    IDR-0095  IDR_WINDOW_OPEN        Fri Dec 4, 2026 (today)
+    IDR-0101  ENTITY_SELECTION       Fri Dec 4, 2026 (today)
+    IDR-0050  DECIDED_PAYMENT_DUE    Sat Dec 5, 2026
+    IDR-0078  COOLING_OFF            Sat Dec 5, 2026
+    IDR-0048  DECIDED_PAYMENT_DUE    Sun Dec 6, 2026
+    IDR-0009  NEGOTIATION_NOTICE_DUE Mon Dec 7, 2026
+    IDR-0091  ENTITY_SELECTION       Mon Dec 7, 2026
+    IDR-0103  OFFERS_DUE             Mon Dec 7, 2026
+    IDR-0115  IDR_WINDOW_OPEN        Mon Dec 7, 2026
+    IDR-0146  ENTITY_SELECTION       Mon Dec 7, 2026
+    IDR-0152  IN_NEGOTIATION         Mon Dec 7, 2026
+    IDR-0161  IDR_WINDOW_OPEN        Mon Dec 7, 2026
+    IDR-0163  AWAITING_DECISION      Mon Dec 7, 2026
+    IDR-0001  ENTITY_SELECTION       Tue Dec 8, 2026
+    IDR-0013  NEGOTIATION_NOTICE_DUE Tue Dec 8, 2026
+    IDR-0018  AWAITING_DECISION      Tue Dec 8, 2026
+    IDR-0072  IDR_WINDOW_OPEN        Tue Dec 8, 2026
+    IDR-0113  ENTITY_SELECTION       Tue Dec 8, 2026
+    IDR-0128  IN_NEGOTIATION         Tue Dec 8, 2026
+    IDR-0140  OFFERS_DUE             Tue Dec 8, 2026
+    IDR-0173  IDR_WINDOW_OPEN        Tue Dec 8, 2026
+    IDR-0197  IDR_WINDOW_OPEN        Tue Dec 8, 2026
+    IDR-0012  IDR_WINDOW_OPEN        Wed Dec 9, 2026
+    IDR-0014  ENTITY_SELECTION       Wed Dec 9, 2026
+    IDR-0038  NEGOTIATION_NOTICE_DUE Wed Dec 9, 2026
+    IDR-0067  AWAITING_DECISION      Wed Dec 9, 2026
+    IDR-0079  IN_NEGOTIATION         Wed Dec 9, 2026
+    IDR-0092  IDR_WINDOW_OPEN        Wed Dec 9, 2026
+    IDR-0096  IN_NEGOTIATION         Wed Dec 9, 2026
+    IDR-0123  IDR_WINDOW_OPEN        Wed Dec 9, 2026
+    IDR-0159  IN_NEGOTIATION         Wed Dec 9, 2026
+    IDR-0172  NEGOTIATION_NOTICE_DUE Wed Dec 9, 2026
+    IDR-0195  IDR_WINDOW_OPEN        Wed Dec 9, 2026
+    IDR-0121  OFFERS_DUE             Thu Dec 10, 2026
+
+  Dollars in dispute (open disputes with a QPA, above amount already paid)
+    QPA-based                                      $17,839.38
+    Offer-based (illustrative target multiple)      $50,481.62
+  Estimated fees, every open dispute filed singly            $65,805.00
+  Estimated fees after suggested batching                    $57,043.50
+
+  Top payers by offer-based dollars in dispute
+    Brightwater Health Plan                         31 cases     $11,895.98
+    Corvane Mutual                                  22 cases     $11,158.81
+    Quillmont Works Employee Plan (self-funded)     24 cases      $9,770.30
+    Northgate Benefits Trust (self-funded)          27 cases      $9,616.75
+    Larkspur Health Issuer                          19 cases      $8,039.78
+
+====================================================================================================
+Try: idr screen | idr deadlines --risk OVERDUE | idr batch | idr dashboard --html dashboard.html
+====================================================================================================
